@@ -17,7 +17,7 @@ not copy only `SKILL.md`, or the agent will describe a pipeline it cannot run.
 Personal skills (available in every project):
 
 ```bash
-git clone <this-repo> ~/.claude/skills/beat-montage
+git clone https://github.com/hajcklll/editor-digital-skill.git ~/.claude/skills/beat-montage
 # or, if you already cloned it:
 ln -s "$PWD/beat-montage" ~/.claude/skills/beat-montage
 ```

@@ -45,7 +45,7 @@ variables — handy when you drop a static build in `~/bin`.
 ## Install
 
 ```bash
-git clone <this-repo> beat-montage
+git clone https://github.com/hajcklll/editor-digital-skill.git beat-montage
 cd beat-montage
 pip install pillow
 python3 scripts/doctor.py        # python, Pillow, ffmpeg, x264, font, disk
@@ -216,7 +216,7 @@ ffmpeg 从 `PATH` 查找，也可以用 `FFMPEG` / `FFPROBE` 环境变量指定�
 ### 安装
 
 ```bash
-git clone <本仓库地址> beat-montage
+git clone https://github.com/hajcklll/editor-digital-skill.git beat-montage
 cd beat-montage
 pip install pillow
 python3 scripts/doctor.py        # 自检：python / Pillow / ffmpeg / x264 / 字体 / 磁盘
