@@ -211,7 +211,8 @@ CI runs the same thing on Ubuntu with distro ffmpeg
 Issues and pull requests are welcome. Start with
 [CONTRIBUTING.md](CONTRIBUTING.md): it covers the one-command test, the rules
 for adding a document, and the asset policy (no third-party music, photos or
-brand names). Small, focused PRs with a `SELFTEST PASS` are easy to merge.
+brand names). Participation is covered by the
+[code of conduct](CODE_OF_CONDUCT.md). Small, focused PRs with a `SELFTEST PASS` are easy to merge.
 
 ## Licence
 

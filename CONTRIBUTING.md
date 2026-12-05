@@ -20,6 +20,8 @@ FFMPEG=/path/to/ffmpeg FFPROBE=/path/to/ffprobe make test
 `make test` is the CI entry point. A pull request that leaves it red will not
 be merged, even if the feature is good.
 
+By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## What is welcome
 
 - **A bug with a reproduction.** The smallest EDL, config or command that shows
