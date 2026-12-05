@@ -18,7 +18,7 @@ MIN_PYTHON = (3, 9)
 
 
 def main():
-    print("beat-montage doctor")
+    print("video-editing doctor")
     print("=" * 48)
     fails = []
 

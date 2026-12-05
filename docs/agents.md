@@ -7,7 +7,7 @@ set of other tools. For agents that read `AGENTS.md` or rules files instead,
 this folder drops in unchanged — the scripts are the contract, the manifest is
 just how the agent finds them.
 
-The skill is **self-contained**: copy the whole `beat-montage/` directory. Do
+The skill is **self-contained**: copy the whole `video-editing/` directory. Do
 not copy only `SKILL.md`, or the agent will describe a pipeline it cannot run.
 
 ---
@@ -17,20 +17,22 @@ not copy only `SKILL.md`, or the agent will describe a pipeline it cannot run.
 Personal skills (available in every project):
 
 ```bash
-git clone https://github.com/hajcklll/editor-digital-skill.git ~/.claude/skills/beat-montage
+git clone https://github.com/hajcklll/editor-digital-skill.git ~/.claude/skills/video-editing
 # or, if you already cloned it:
-ln -s "$PWD/beat-montage" ~/.claude/skills/beat-montage
+ln -s "$PWD/video-editing" ~/.claude/skills/video-editing
 ```
 
 Project skills (shared with a repo):
 
 ```bash
 mkdir -p .claude/skills
-cp -R beat-montage .claude/skills/beat-montage
+cp -R video-editing .claude/skills/video-editing
 ```
 
-Then ask: *"cut my stills to the chorus of this track"* — the description
-matches on montage / 卡点 / slideshow-to-music / terminal intro / dolly-in.
+Then ask: *"cut my stills to the chorus of this track"*, *"edit these phone
+clips into a 20 s vertical video"*, or *"mix these photos into the drone
+footage"* — the description matches on montage / 卡点 / vlog / reel / tutorial /
+trailer / trim / concat / dolly-in.
 
 For claude.ai, zip the folder and upload it under **Settings → Capabilities →
 Skills**.
@@ -43,31 +45,33 @@ Codex reads `AGENTS.md` from the repository root:
 
 ```markdown
 <!-- AGENTS.md -->
-## Beat montage
-When the task is a beat-synced photo/video montage, read
-`beat-montage/SKILL.md` and follow it exactly. Run
-`python3 beat-montage/scripts/doctor.py` before anything else, and never
-deliver a video unless `python3 beat-montage/scripts/verify.py` prints PASS.
+## Video editing
+When the task is cutting video, a montage, or a photo+clip edit, read
+`video-editing/SKILL.md` and follow it exactly. Run
+`python3 video-editing/scripts/doctor.py` before anything else. Footage is
+assembled with `scripts/cut_clips.py`; stills with `scripts/render.py` +
+`verify.py` (never deliver a stills edit unless it prints PASS).
 ```
 
-Keep `beat-montage/` in the repo so the relative paths resolve.
+Keep `video-editing/` in the repo so the relative paths resolve.
 
 ---
 
 ## Cursor
 
 Cursor rules live in `.cursor/rules/*.mdc`. Create
-`.cursor/rules/beat-montage.mdc`:
+`.cursor/rules/video-editing.mdc`:
 
 ```markdown
 ---
-description: Beat-synced montage pipeline
-globs: ["beat-montage/**"]
+description: Video editing (footage, stills, beat-synced montage)
+globs: ["video-editing/**"]
 alwaysApply: false
 ---
-Read beat-montage/SKILL.md and follow its five steps. Use the scripts in
-beat-montage/scripts/ rather than writing new rendering code. The quality gate
-is beat-montage/scripts/verify.py — a run that does not PASS is not done.
+Read video-editing/SKILL.md and follow it. Use the scripts in
+video-editing/scripts/ rather than writing new rendering code. Footage goes
+through cut_clips.py; stills through build_plan.py + render.py. For stills, the
+quality gate is verify.py — a run that does not PASS is not done.
 ```
 
 ---
@@ -78,8 +82,8 @@ All of these read a project-level instruction file. Point it at the skill:
 
 ```markdown
 # .windsurfrules   /   .clinerules   /   CONVENTIONS.md
-For beat-synced montages: read beat-montage/SKILL.md first.
-Scripts: beat-montage/scripts/. Quality gate: verify.py must print PASS.
+For any video edit: read video-editing/SKILL.md first.
+Scripts: video-editing/scripts/. For stills, verify.py must print PASS.
 ```
 
 ---
@@ -91,7 +95,8 @@ schema, expose one tool per script:
 
 | Tool | Command |
 | --- | --- |
-| `montage_doctor` | `python3 scripts/doctor.py` |
+| `video_doctor` | `python3 scripts/doctor.py` |
+| `video_cut` | `python3 scripts/cut_clips.py <edit.json> <outdir> [workers]` |
 | `montage_analyze` | `python3 scripts/analyze_audio.py <audio> <out.json>` |
 | `montage_plan` | `python3 scripts/build_plan.py <config> <analysis> <plan>` |
 | `montage_render` | `python3 scripts/render.py <plan> <outdir> [workers]` |
@@ -110,19 +115,26 @@ clips with Python", "make a video from images", "grade this footage", load:
 
 | Request | Read |
 | --- | --- |
+| cutting real clips, mixing clips with photos, short-form/vertical | [clip-editing.md](clip-editing.md) |
 | any custom rendering code | [python-ffmpeg.md](python-ffmpeg.md) |
 | "how do I cut/concat/normalise with ffmpeg" | [recipes.md](recipes.md) |
-| "does this look good / how should I cut this" | [aesthetics.md](aesthetics.md) |
+| "does this look good / how should I cut this" (stills) | [aesthetics.md](aesthetics.md) |
 
-They contain no repo-specific assumptions: the frame-server skeleton, the
-command cookbook and the pacing rules work for footage, screen recordings and
-stills alike.
+They contain no repo-specific assumptions: the trim/concat path, the frame
+server, the command cookbook and the pacing rules work for footage, screen
+recordings and stills alike.
 
 ## The prompt that works
 
 > Make a beat-synced montage from the images in `stills/` using
 > `music/song.m4a`. Use the chorus, 1–2 beats per shot, a continuous push on
 > every shot, and a short terminal intro. Deliver a 1080p MP4.
+
+or, for footage:
+
+> Cut `footage/` into a 25 s 9:16 video: best action first, three escalations,
+> one still from `stills/cover.jpg` at the payoff, music from `audio/track.m4a`
+> starting at 0:42, captions inside the safe zone. Deliver H.264 crf 15.
 
 The agent should then:
 

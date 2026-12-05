@@ -234,7 +234,7 @@ def main(argv):
     }
 
     plan = {
-        "name": cfg.get("name", "beat-montage"),
+        "name": cfg.get("name", "video-editing"),
         "width": int(cfg.get("video", {}).get("width", 1920)),
         "height": int(cfg.get("video", {}).get("height", 1080)),
         "fps": fps,

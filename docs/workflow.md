@@ -4,6 +4,11 @@ The scripts are mechanical; this document is the part that decides whether the
 result is good. It is distilled from two real edits (a 45 s game-capture
 montage and a 46.7 s chorus cut) and the mistakes made along the way.
 
+This document is the stills/beat-sync path. For material that already moves —
+selects, cut-on-action, J/L cuts, speed ramps, vertical reframing, mixing
+footage with photos — read [clip-editing.md](clip-editing.md). The structural
+rules here (energy curve, shot length, contrast, one grade) apply to both.
+
 ---
 
 ## 0. Ask three questions first

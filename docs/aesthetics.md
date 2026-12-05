@@ -3,6 +3,12 @@
 The method produces a file. This document is about the 40 decisions that make
 it worth watching. Numbers are included where taste can be made measurable.
 
+It is written for an edit built from **stills**. For footage — trims, coverage,
+cut-on-action, J/L cuts, speed ramps, vertical reframing, and mixing clips with
+photos — read [clip-editing.md](clip-editing.md), which is the companion for
+material that already moves. The structural rules below (hook → build → peak →
+release, contrast, one grade) apply to both.
+
 ---
 
 ## 1. Start from the energy curve, not from the shots

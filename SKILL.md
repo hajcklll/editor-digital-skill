@@ -1,19 +1,27 @@
 ---
-name: beat-montage
-description: How to edit video with Python + Pillow + ffmpeg, and a working beat-synced montage pipeline built on it. Covers the frame-server method (piping raw RGB frames into x264), the ffmpeg commands that matter (cut, concat, loudnorm, xfade, zoompan, contact sheet), and the aesthetic rules (pacing, cut timing, contrast, colour, audio). Use when the user wants photos cut to the beat, a 卡点/卡点剪辑-style edit, a slideshow music video, a terminal boot intro, dolly-in motion, asks how to render video from Python, or wants a montage fixed because it drifts off the beat, looks soft, or has wrong loudness/bitrate.
+name: video-editing
+description: Edit short video with Python + Pillow + ffmpeg, from footage, stills, or both. Covers clip trimming/conforming/concatenation, the frame-server method (raw RGB into x264), beat-synced photo montages, vertical short-form (hooks, captions, safe zones), J/L cuts, cut-on-action, speed ramps, transitions, colour and sound. Use when the user wants to cut a video, make a montage or 卡点 edit, mix photos with clips, edit a vlog/tutorial/reel/trailer, ask how to trim or render video from Python, or fix an edit that drifts off the beat, looks soft, has wrong loudness, or feels amateur.
 license: MIT
 ---
 
-# Beat montage
+# Video editing: stills, footage, beat sync
 
-Turn stills + a song into a short video where **every cut lands on a note**.
+Turn a folder of material — video clips, photos, or both — into a short video
+that reads. The pipeline is the same in every case: conform the sources, make
+an edit decision list, render or assemble once, normalise the audio, then
+**verify the file you are about to deliver**.
 
-This skill is two things in one folder: **the method** — how to edit video
-with Python + ffmpeg, and what separates a montage from a slideshow — and **a
-working pipeline** that applies it end to end. The pipeline analyses the
-track, builds a beat-aligned timeline, renders frames with Pillow, encodes with
-x264, normalises loudness, and then *proves* the result is good with a verifier.
-If the verifier fails, the edit is not delivered.
+This skill is two things in one folder: **the method** — how to edit with
+Python + ffmpeg, and what separates an edit from a slideshow — and **working
+pipelines** that apply it end to end:
+
+- `cut_clips.py` for footage: trim/conform/retime real clips, mix in stills,
+  concatenate, then mux audio.
+- `render.py` for stills: analyse the song, snap every cut to its beat grid,
+  draw each frame with Pillow, and prove the cut timing afterwards.
+
+Both produce the same delivery format, and both are honest about what they do
+not do (no GUI, no auto-editing, no fake AI).
 
 ## What it produces
 
@@ -21,8 +29,9 @@ If the verifier fails, the edit is not delivered.
 final.mp4   H.264 High, 1920x1080 (configurable), 30 fps, crf 15,
             AAC 256k 48 kHz, loudness-normalised to -14 LUFS,
             +faststart, title/artist tags
-plan.json   The timeline in numbers (shot, start, end, zoom, effects)
+plan.json   (stills) the timeline in numbers: shot, start, end, zoom, effects
             — keep it, it is the edit decision list
+edit.json   (footage) the same idea: source, in, out, focus, speed per shot
 ```
 
 ## Requirements
@@ -39,11 +48,27 @@ and inside Termux.
 
 ## 60-second quickstart
 
+Two paths, same delivery format. Pick by what your material is.
+
+**Footage (clips, or clips + photos):**
+
 ```bash
 export FFMPEG=/path/to/ffmpeg FFPROBE=/path/to/ffprobe   # if not on PATH
 
-python3 scripts/doctor.py                      # 1. is this machine ready?
+python3 scripts/doctor.py                    # 1. is this machine ready?
+$EDITOR edit.json                            # 2. source/in/out per shot
+python3 scripts/cut_clips.py edit.json build/ 4
+```
 
+`edit.json` is a list of trims; `cut_clips.py` conforms every clip to one
+size/fps, encodes each once, concatenates with `-c copy`, and muxes the audio
+with two-pass loudness when an `audio` block is present. See
+[docs/clip-editing.md](docs/clip-editing.md) for the EDL and the aesthetic
+rules (hook, cut-on-action, J/L cuts, vertical safe zones).
+
+**Stills (beat-synced montage):**
+
+```bash
 python3 scripts/analyze_audio.py song.m4a analysis.json --min-bpm 70 --max-bpm 160
 python3 scripts/build_plan.py my_edit/config.json analysis.json plan.json
 python3 scripts/render.py plan.json out/ 4     # silent video, 4 workers
@@ -52,7 +77,9 @@ python3 scripts/verify.py plan.json final.mp4 --sheet sheet.jpg
 ```
 
 `python3 scripts/verify.py` prints `PASS` or a list of failures. **Do not
-deliver a file that does not PASS.**
+deliver a file that does not PASS.** For footage, verify duration, decode and
+loudness with the commands in [docs/recipes.md](docs/recipes.md#quality-control-scans)
+— there is no beat grid to check unless you cut to one.
 
 Try it with no assets of your own:
 
@@ -73,9 +100,11 @@ Python + ffmpeg, because the wrong one makes every problem harder:
 | Use when | cuts, trims, audio, fades, encode | the picture depends on frame content: motion, masks, per-shot effects, exact timing | titles/HUDs over real footage |
 | Not for | anything conditional per frame | long realtime-ish footage (CPU) | — |
 
-This repo is a **frame server**, because a beat edit needs sub-pixel motion,
-per-shot effects and frame-exact cut times, none of which `zoompan` +
-`xfade` do well.
+The stills path is a **frame server**, because a beat edit needs sub-pixel
+motion, per-shot effects and frame-exact cut times, none of which `zoompan` +
+`xfade` do well. The footage path is a **filtergraph**: trim, conform, encode
+each shot once, then concatenate — the picture is already there, so drawing it
+frame by frame would be wasted work.
 
 The whole interface is this:
 
@@ -124,6 +153,34 @@ Pillow toolkit, performance, pitfalls) and [docs/recipes.md](docs/recipes.md)
 (the ffmpeg commands: attach, concat, loudnorm, xfade, zoompan, contact sheet,
 waveform, QC scans).
 
+### Cutting real footage
+
+A clip is trimmed, retimed and conformed in one filter graph, then encoded once:
+
+```bash
+ffmpeg -ss 12.4 -i source.mp4 -vf "
+  trim=duration=2.5,setpts=PTS-STARTPTS,
+  scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,
+  setsar=1,format=yuv420p" \
+  -an -c:v libx264 -preset medium -crf 15 -pix_fmt yuv420p -g 60 part.mp4
+```
+
+Rules that matter for footage:
+
+1. **Trim in the filter graph, not with an output `-t`.** With `speed`, an
+   output `-t` truncates the retimed picture; `trim` + `setpts` does not.
+2. **Conform every part to one size, fps, SAR and pixel format**, or
+   `-c copy` concatenation produces garbage.
+3. **Phone footage is VFR**; pass it through `fps=30` instead of stream-copying.
+4. **Audio is a separate pass** (`mux_video.py`), so loudness decisions never
+   change the picture.
+5. **Verify each part by duration and frame count**, not by file existence.
+
+`scripts/cut_clips.py` implements exactly this for a JSON EDL, including stills
+with a slow push (`zoom`) and speed changes (`speed`). The full process —
+ingest, selects, cut grammar, mixing photos with clips, vertical reframing,
+sound, QC — is [docs/clip-editing.md](docs/clip-editing.md).
+
 ---
 
 # Part 2 — The taste
@@ -160,14 +217,71 @@ If you cannot sketch that curve for the track, you do not know the track yet.
 **Crop out the interface.** HUDs, waypoints and watermarks read as errors. If
 you cannot clean a screenshot, drop it — do not "fix" it with an effect.
 
+**With footage, cut on action.** The frame before a movement completes is the
+cut point; cutting after it shows the action finish twice. Keep 12–24 frames of
+handles on every select so the cut can be slipped later.
+
+**Short-form has a different contract.** Hook in 0–1.5 s (best action, already
+moving), one idea, escalate every 2–4 s, pay it off, and rhyme the last frame
+with the first so the loop is seamless. Autoplay is muted: captions inside the
+safe zone are part of the edit, not post-production.
+
+**Move the sound independently.** A J-cut (next audio before its picture) and
+an L-cut (previous audio over the new picture) are the cheapest way to make
+cuts feel professional. Dialogue and ambience decide them, not the beat.
+
+**Vertical is a reframe, not a shrink.** Crop to fill with a chosen focus
+point, or blur-fill; never letterbox a landscape clip into a 9:16 edit unless
+the bars are the design.
+
 Full treatment, including the tells of an amateur edit and a self-critique
-routine: [docs/aesthetics.md](docs/aesthetics.md).
+routine: [docs/aesthetics.md](docs/aesthetics.md) for stills and
+[docs/clip-editing.md](docs/clip-editing.md) for footage and short-form.
 
 ---
 
 # Part 3 — The reference implementation
 
-## The five steps
+## Footage — `cut_clips.py`
+
+An edit is a JSON list of trims. Every item becomes one intermediate H.264
+part, conformed to the project size/fps, then the parts are concatenated with
+`-c copy` and the audio is muxed separately.
+
+```jsonc
+{
+  "video": {"width": 1080, "height": 1920, "fps": 30, "crf": 15},
+  "clips": [
+    {"source": "footage/A001.MP4", "in": 12.4, "out": 14.9},
+    {"source": "footage/phone.mov", "in": 3.0, "out": 4.2, "focus": [0.4, 0.5]},
+    {"source": "stills/cover.jpg", "duration": 1.6, "zoom": [1.0, 1.08]},
+    {"source": "footage/drone.mp4", "in": 8.0, "out": 11.0, "speed": 0.5}
+  ],
+  "audio": {"source": "audio/music.m4a", "start": 42.0, "fade_out": 2.0},
+  "meta": {"title": "My edit"}
+}
+```
+
+```bash
+python3 scripts/cut_clips.py edit.json build/ 4
+```
+
+Guarantees: trim in the filter graph (so `speed` is not truncated), one
+conformed format for every part, resume validated by duration + frame count,
+and a final `final.mp4` only when the `audio` block exists. It does not do
+transitions, titles or per-shot effects — those are a second pass, or the
+frame server.
+
+Rules of thumb for the footage path:
+
+- **One clip = one trim.** If a shot needs two ranges, that is two cuts.
+- **Keep handles** (12–24 frames) and slip, do not re-export the source.
+- **Select by story**, not by clip order; the EDL is the sequence.
+- **Mix stills in** with `duration` + `zoom`; match grade and grain to the
+  footage or the still looks pasted.
+- **Cut to music if the music is the structure**, otherwise cut on action.
+
+## Stills — the five steps
 
 ### 1. Analyse the music — `analyze_audio.py`
 
@@ -330,8 +444,11 @@ SKILL.md                  this file — method, taste, then the pipeline
 README.md                 human-facing overview + install
 docs/python-ffmpeg.md     THE METHOD: architectures, frame server, Pillow, encode
 docs/recipes.md           ffmpeg command cookbook (attach, concat, loudnorm, ...)
-docs/aesthetics.md        THE TASTE: pacing, contrast, colour, sound, critique
+docs/aesthetics.md        THE TASTE (stills): pacing, contrast, colour, critique
+docs/clip-editing.md      FOOTAGE: ingest, selects, cut grammar, stills+clips,
+                          short-form retention, vertical, sound, QC
 scripts/doctor.py         environment check (first thing to run)
+scripts/cut_clips.py      edit.json -> trimmed/conformed clips -> final.mp4
 scripts/analyze_audio.py  tempo / phase / onset envelope
 scripts/build_plan.py     config + analysis -> plan.json
 scripts/render.py         plan.json -> silent H.264

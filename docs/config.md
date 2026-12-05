@@ -24,7 +24,7 @@ Unknown keys are ignored; unknown `fx` names and missing images are fatal.
 
 ## `name`
 
-String. Written into `plan.json` as `name`. Default `"beat-montage"`. Cosmetic.
+String. Written into `plan.json` as `name`. Default `"video-editing"`. Cosmetic.
 
 ---
 

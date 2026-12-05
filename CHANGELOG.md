@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.3.0
+
+The skill is no longer only a beat-synced montage.
+
+- **scripts/cut_clips.py** — assemble an edit from real footage, stills, or
+  both. Each EDL item is trimmed in the filter graph (`trim` + `setpts`, so a
+  retimed clip is not truncated), conformed to one size/fps/SAR/pixel format,
+  encoded once, then concatenated with `-c copy`. Resumable, validated by
+  duration + frame count, and muxed through the existing two-pass loudness path.
+- **docs/clip-editing.md** — the footage process and taste: ingest and project
+  layout, conform (VFR, rotation, HDR, audio drift), selects in three passes,
+  the grammar of cuts (action, match, J/L, jump, smash, dissolve, whip, speed
+  ramp, freeze), pacing and the retention curve for short-form, mixing stills
+  with footage, vertical reframing, sound design, titles, QC, templates.
+- **SKILL.md** — renamed to `video-editing`; description covers footage,
+  stills, beat sync, vlogs/reels/tutorials/trailers, and the failure modes the
+  skill can fix. Part 1 now contrasts the filtergraph footage path with the
+  frame-server stills path; Part 2 adds cut-on-action, short-form, J/L and
+  vertical rules; Part 3 documents the EDL.
+- **README.md** — restructured around the two paths (footage / stills), in
+  English and Chinese, with a footage quick start, both pipeline diagrams and
+  the new document index.
+- **tools/selftest.sh** — cuts a synthetic footage EDL (two clips at different
+  sizes/fps + a still + a speed change) and asserts duration, frame count,
+  streams and clean decode, alongside the existing stills demo.
+- Cross-links from aesthetics, workflow, agents and the ffmpeg method docs.
+
+## 1.2.1
+
+- CI runs on `ubuntu-24.04` (the 26.04 image no longer ships Python 3.9), and
+  the clone commands use the real repository URL.
+
+## 1.2.0
+
+- Bilingual README, `.gitattributes`, clean public git history, and no personal
+  paths or third-party titles in the tree.
+
 ## 1.1.0
 
 - **docs/python-ffmpeg.md** — the method: choosing between a filtergraph, a

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for the beat-montage pipeline.
+"""Shared helpers for the video-editing pipeline.
 
 Everything is stdlib + Pillow + ffmpeg. Tool paths can be forced with the
 FFMPEG / FFPROBE environment variables (useful when ffmpeg is not on PATH,

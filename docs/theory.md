@@ -1,6 +1,9 @@
 # Theory: what the numbers are doing
 
 Short maths for each stage, enough to debug it when the defaults do not fit.
+Sections 1–5 are about music and the beat grid (stills path); sections 6–10
+apply to any edit. For conforming footage (VFR, HDR, retiming) see
+[clip-editing.md](clip-editing.md).
 
 ---
 
