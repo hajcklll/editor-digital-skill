@@ -1,0 +1,74 @@
+{
+  "name": "demo",
+  "image_dir": "assets",
+  "video": {
+    "width": 640,
+    "height": 360,
+    "fps": 30,
+    "crf": 24,
+    "preset": "veryfast"
+  },
+  "audio": {
+    "source": "assets/click.wav",
+    "start": 0.5,
+    "fade_in": 0.2,
+    "fade_out": 0.4,
+    "lufs": -14
+  },
+  "beat": {
+    "min_bpm": 100,
+    "max_bpm": 140
+  },
+  "timeline": {
+    "anchor": 2.0,
+    "fade_out": 0.4,
+    "intro": {
+      "type": "terminal",
+      "duration": 1.5,
+      "spec": {
+        "title": "demo  —  shell",
+        "badge": "",
+        "prompt": "$ ",
+        "command": "./launch --demo",
+        "subtitle": "demo: 6 clips, 120 BPM",
+        "logs": [
+          ["INFO", "booting montage", 0.30],
+          ["INFO", "__BAR__", 0.55],
+          ["INFO", "ready", 0.80]
+        ],
+        "sched": {
+          "type_start": 0.05,
+          "type_end": 0.20,
+          "log_start": 0.25,
+          "log_end": 0.85,
+          "launch": 0.88,
+          "flash": 0.93,
+          "fade_in": 0.05
+        },
+        "launch_text": "Launching demo",
+        "bar_label": "loading clips",
+        "bar_width": 18
+      }
+    }
+  },
+  "motion": {
+    "mode": "push"
+  },
+  "style": {
+    "vignette": 0.30,
+    "sharpen": 45,
+    "saturation": 1.05
+  },
+  "meta": {
+    "title": "beat-montage demo",
+    "artist": "generated click track"
+  },
+  "shots": [
+    {"image": "shot_00.png", "beats": 2, "fx": ["flash", "punch"]},
+    {"image": "shot_01.png", "beats": 2, "fx": ["whip"]},
+    {"image": "shot_02.png", "beats": 2, "fx": ["ghost"]},
+    {"image": "shot_03.png", "beats": 2, "fx": ["leak"]},
+    {"image": "shot_04.png", "beats": 2, "fx": ["rgb"]},
+    {"image": "shot_05.png", "beats": 2, "fx": ["shake"]}
+  ]
+}

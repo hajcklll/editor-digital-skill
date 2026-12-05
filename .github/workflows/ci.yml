@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install ffmpeg and a monospace font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          ffmpeg -hide_banner -version | head -1
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264
+
+      - name: Install Pillow
+        run: python -m pip install --upgrade pip pillow
+
+      - name: Doctor
+        run: python scripts/doctor.py
+
+      - name: Self test (render + verify)
+        run: KEEP=1 bash tools/selftest.sh build/selftest
+
+      - name: Upload sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contact-sheet-${{ matrix.python-version }}
+          path: build/selftest/sheet.jpg
+          if-no-files-found: ignore

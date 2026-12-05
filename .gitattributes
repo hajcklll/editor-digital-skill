@@ -1,0 +1,10 @@
+# Keep text files LF on every platform; scripts must stay executable.
+* text=auto eol=lf
+Makefile text eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.jpg binary
+*.wav binary
+*.mp4 binary
+*.m4a binary

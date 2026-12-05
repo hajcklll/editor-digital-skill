@@ -1,0 +1,27 @@
+# render + build output
+build/
+out/
+*.mp4
+*.m4v
+*.mov
+
+# analysis products
+analysis.json
+plan.json
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# editors / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# generated contact sheets
+sheet.jpg
+*.contact.jpg
