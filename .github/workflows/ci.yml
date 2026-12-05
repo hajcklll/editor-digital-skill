@@ -8,7 +8,9 @@ on:
 
 jobs:
   selftest:
-    runs-on: ubuntu-latest
+    # 24.04, not -latest: the 26.04 image no longer ships Python 3.9, which is
+    # the minimum this repo claims to support.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.9", "3.12"]
