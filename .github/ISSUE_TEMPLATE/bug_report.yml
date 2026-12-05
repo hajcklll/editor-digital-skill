@@ -1,0 +1,54 @@
+name: Bug report
+description: Something renders wrong, fails, or produces a bad file.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. The most useful thing you can include is the
+        smallest command or EDL that reproduces the problem.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The output you got, including the last 30 lines of stderr.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: The command, edit.json, or config.json (trim media paths if private).
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      placeholder: "v1.3.0 or git rev-parse --short HEAD"
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: Output of `python3 scripts/doctor.py` (or just python + ffmpeg versions and OS).
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I ran `make test` (or `tools/selftest.sh`) and it still reproduces.
+        - label: I searched existing issues.

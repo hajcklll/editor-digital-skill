@@ -1,0 +1,29 @@
+name: Feature or docs request
+description: A missing format, method, command, or explanation.
+title: "[idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to edit, and where does the repo stop helping?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help
+      description: A command, a section, a new field in the EDL — as concrete as you can.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: Scope
+      options:
+        - label: This keeps the repo to Python + Pillow + ffmpeg (no GUI, no numpy/moviepy).

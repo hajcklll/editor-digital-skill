@@ -1,5 +1,9 @@
 # video-editing
 
+[![ci](https://github.com/hajcklll/editor-digital-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/hajcklll/editor-digital-skill/actions/workflows/ci.yml)
+[![python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Cut footage, stills, or both into a short video that reads.**
 
 A complete, runnable reference for *how* to edit video with Python + Pillow +
@@ -202,6 +206,13 @@ make doctor
 CI runs the same thing on Ubuntu with distro ffmpeg
 (`.github/workflows/ci.yml`, Python 3.9 and 3.12).
 
+## Contributing
+
+Issues and pull requests are welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md): it covers the one-command test, the rules
+for adding a document, and the asset policy (no third-party music, photos or
+brand names). Small, focused PRs with a `SELFTEST PASS` are easy to merge.
+
 ## Licence
 
 MIT — see [LICENSE](LICENSE). The repository ships no music and no photographs:
@@ -220,8 +231,6 @@ the music and images you feed it.
 
 - **视频素材**：裁切、统一规格、变速、拼接真实片段，可混入照片，最后统一响度
 - **静帧卡点**：分析歌曲 → 吸附节拍网格 → Pillow 逐帧渲染 → 混音 → 校验切点
-
-英文在上，中文在下；两份内容一致。
 
 ![终端片头 → 闪白进第一镜 → 全程推镜 → 淡出](docs/preview.jpg)
 
@@ -400,6 +409,12 @@ make doctor
 
 CI（`.github/workflows/ci.yml`）在 Ubuntu 上用系统 ffmpeg 跑同一套流程，
 覆盖 Python 3.9 与 3.12。
+
+### 参与贡献
+
+欢迎提 issue 和 PR，先看 [CONTRIBUTING.md](CONTRIBUTING.md)：里面写了怎么用一条命令跑测试、
+新增文档的规范，以及素材政策（不引入第三方音乐、照片或品牌名）。
+改动小而聚焦、并且 `SELFTEST PASS` 的 PR 最容易合入。
 
 ### 许可
 

@@ -25,6 +25,11 @@ The skill is no longer only a beat-synced montage.
 - **tools/selftest.sh** — cuts a synthetic footage EDL (two clips at different
   sizes/fps + a still + a speed change) and asserts duration, frame count,
   streams and clean decode, alongside the existing stills demo.
+- **CONTRIBUTING.md** — the rules that keep the repo reviewable: Python 3.9
+  stdlib + Pillow only, validate by duration and frame count, an asset and
+  privacy policy (no third-party media, brand names, personal paths or tokens),
+  and the one command a PR has to pass. Plus issue forms, a PR checklist,
+  Dependabot for the Actions used in CI, and README status badges.
 - Cross-links from aesthetics, workflow, agents and the ffmpeg method docs.
 
 ## 1.2.1
